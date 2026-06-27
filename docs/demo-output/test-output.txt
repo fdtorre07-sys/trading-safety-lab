@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: demo fixture fails closed for stale, unprovenanced, unconfirmed signal
+ok 1 - demo fixture fails closed for stale, unprovenanced, unconfirmed signal
+  ---
+  duration_ms: 0.881667
+  type: 'test'
+  ...
+# Subtest: fresh paper signal can pass only with provenance, exposure room, and reviewed confirmation
+ok 2 - fresh paper signal can pass only with provenance, exposure room, and reviewed confirmation
+  ---
+  duration_ms: 0.094834
+  type: 'test'
+  ...
+# Subtest: live mode is blocked even when other evidence is valid
+ok 3 - live mode is blocked even when other evidence is valid
+  ---
+  duration_ms: 0.071958
+  type: 'test'
+  ...
+# Subtest: unapproved venue fails closed
+ok 4 - unapproved venue fails closed
+  ---
+  duration_ms: 0.44225
+  type: 'test'
+  ...
+# Subtest: demo command exits zero while safety verdict is BLOCK
+ok 5 - demo command exits zero while safety verdict is BLOCK
+  ---
+  duration_ms: 0.061917
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39.9705

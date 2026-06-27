@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="318" viewBox="0 0 1200 318" role="img" aria-label="Safety Verdict">
+  <rect width="1200" height="318" fill="#f8fafc"/>
+  <rect x="24" y="24" width="1152" height="270" rx="8" fill="#ffffff" stroke="#d1d5db"/>
+  <text x="42" y="70" font-size="34" font-weight="800" fill="#111827">Safety Verdict</text>
+  <text x="42" y="106" font-size="18" fill="#4b5563">Command success is separate from safety approval.</text>
+  <text x="42" y="142" font-size="22" fill="#047857">command_status: PASS</text>
+<text x="42" y="184" font-size="22" fill="#b91c1c">safety_verdict: BLOCK</text>
+<text x="42" y="226" font-size="22" fill="#b91c1c">live_trade_ready: false</text>
+<text x="42" y="268" font-size="22" fill="#111827">The demo blocks stale, unprovenanced, overexposed, unconfirmed setups.</text>
+</svg>

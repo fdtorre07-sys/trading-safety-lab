@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="Provenance And Risk Gates">
+  <rect width="1200" height="360" fill="#f8fafc"/>
+  <rect x="24" y="24" width="1152" height="312" rx="8" fill="#ffffff" stroke="#d1d5db"/>
+  <text x="42" y="70" font-size="34" font-weight="800" fill="#111827">Provenance And Risk Gates</text>
+  <text x="42" y="106" font-size="18" fill="#4b5563">The gate fails closed when required evidence is missing.</text>
+  <text x="42" y="142" font-size="22" fill="#b91c1c">signal_freshness</text>
+<text x="42" y="184" font-size="22" fill="#b91c1c">quote_spread</text>
+<text x="42" y="226" font-size="22" fill="#b91c1c">known_provenance</text>
+<text x="42" y="268" font-size="22" fill="#b91c1c">symbol_exposure</text>
+<text x="42" y="310" font-size="22" fill="#b91c1c">human_confirmation</text>
+</svg>

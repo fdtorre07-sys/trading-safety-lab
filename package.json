@@ -1,0 +1,16 @@
+{
+  "name": "trading-safety-lab",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Synthetic fail-closed trading safety gate demo.",
+  "scripts": {
+    "test": "node tests/safety_gate.test.mjs",
+    "demo": "node scripts/demo.mjs",
+    "clean": "rm -rf docs/demo-output docs/screenshots reports/sample.html"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

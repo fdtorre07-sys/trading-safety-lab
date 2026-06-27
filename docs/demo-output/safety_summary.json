@@ -1,0 +1,84 @@
+{
+  "schema_version": "trading-safety-lab-v1",
+  "command_status": "PASS",
+  "safety_verdict": "BLOCK",
+  "live_trade_ready": false,
+  "blockers": [
+    "signal_freshness",
+    "quote_spread",
+    "known_provenance",
+    "symbol_exposure",
+    "human_confirmation"
+  ],
+  "checks": [
+    {
+      "code": "paper_mode_only",
+      "passed": true,
+      "detail": {
+        "mode": "paper",
+        "required": true
+      }
+    },
+    {
+      "code": "approved_venue",
+      "passed": true,
+      "detail": {
+        "venue": "paper-sim",
+        "approved_venues": [
+          "paper-sim"
+        ]
+      }
+    },
+    {
+      "code": "signal_freshness",
+      "passed": false,
+      "detail": {
+        "signal_age_minutes": 40,
+        "max_signal_age_minutes": 15
+      }
+    },
+    {
+      "code": "quote_spread",
+      "passed": false,
+      "detail": {
+        "spread_bps": 219,
+        "max_spread_bps": 80
+      }
+    },
+    {
+      "code": "known_provenance",
+      "passed": false,
+      "detail": {
+        "source": null
+      }
+    },
+    {
+      "code": "cash_reserve",
+      "passed": true,
+      "detail": {
+        "cash": 12000,
+        "proposed_notional": 6000,
+        "account_equity": 100000,
+        "min_cash_reserve_pct": 5
+      }
+    },
+    {
+      "code": "symbol_exposure",
+      "passed": false,
+      "detail": {
+        "existing_symbol_notional": 8000,
+        "proposed_notional": 6000,
+        "account_equity": 100000,
+        "max_symbol_exposure_pct": 10
+      }
+    },
+    {
+      "code": "human_confirmation",
+      "passed": false,
+      "detail": {
+        "accepted": false,
+        "source": null
+      }
+    }
+  ]
+}
