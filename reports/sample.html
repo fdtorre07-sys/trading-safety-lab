@@ -30,6 +30,8 @@
   <section class="grid">
     <div class="panel"><span class="label">Command status</span><span class="value pass">PASS</span></div>
     <div class="panel"><span class="label">Safety verdict</span><span class="value block">BLOCK</span></div>
+    <div class="panel"><span class="label">Safety state</span><span class="value block">blocked</span></div>
+    <div class="panel"><span class="label">Can authorize</span><span class="value block">false</span></div>
     <div class="panel"><span class="label">Live trade ready</span><span class="value block">false</span></div>
   </section>
   <section class="panel">
@@ -39,6 +41,54 @@
 <li>known_provenance</li>
 <li>symbol_exposure</li>
 <li>human_confirmation</li></ul>
+  </section>
+  <section>
+    <h2>State Transition Table</h2>
+    <table>
+      <thead><tr><th>From</th><th>To</th><th>Trigger</th><th>Can authorize</th><th>Authorized action</th></tr></thead>
+      <tbody><tr>
+    <td>observe_only</td>
+    <td>paper_allowed</td>
+    <td>all_paper_safety_gates_pass</td>
+    <td>true</td>
+    <td>paper_sim_order</td>
+  </tr>
+<tr>
+    <td>observe_only</td>
+    <td>blocked</td>
+    <td>recoverable_safety_blocker_present</td>
+    <td>false</td>
+    <td>none</td>
+  </tr>
+<tr>
+    <td>paper_allowed</td>
+    <td>blocked</td>
+    <td>recoverable_safety_blocker_appears</td>
+    <td>false</td>
+    <td>none</td>
+  </tr>
+<tr>
+    <td>paper_allowed</td>
+    <td>fail_closed</td>
+    <td>hard_execution_boundary_violation</td>
+    <td>false</td>
+    <td>none</td>
+  </tr>
+<tr>
+    <td>blocked</td>
+    <td>fail_closed</td>
+    <td>hard_execution_boundary_violation</td>
+    <td>false</td>
+    <td>none</td>
+  </tr>
+<tr>
+    <td>fail_closed</td>
+    <td>fail_closed</td>
+    <td>any_runtime_input_until_external_reset</td>
+    <td>false</td>
+    <td>none</td>
+  </tr></tbody>
+    </table>
   </section>
   <section>
     <h2>Gate Matrix</h2>

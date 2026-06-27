@@ -67,7 +67,7 @@ function testOutput() {
   if (testResult.status !== 0) {
     throw new Error(`test evidence generation failed\n${output}`);
   }
-  if (!output.includes("# pass 5")) {
+  if (!output.includes("# pass 7")) {
     throw new Error(`test evidence generation did not contain expected pass count\n${output}`);
   }
   return output;
@@ -84,6 +84,13 @@ function htmlReport(run) {
     <td>${escapeHtml(check.code)}</td>
     <td>${check.passed ? "PASS" : "BLOCK"}</td>
     <td><code>${escapeHtml(JSON.stringify(check.detail))}</code></td>
+  </tr>`).join("\n");
+  const transitions = run.transition_table.map((transition) => `<tr>
+    <td>${escapeHtml(transition.from)}</td>
+    <td>${escapeHtml(transition.to)}</td>
+    <td>${escapeHtml(transition.trigger)}</td>
+    <td>${escapeHtml(transition.can_authorize_order)}</td>
+    <td>${escapeHtml(transition.authorized_action)}</td>
   </tr>`).join("\n");
   const blockers = run.blockers.map((blocker) => `<li>${escapeHtml(blocker)}</li>`).join("\n");
 
@@ -119,11 +126,20 @@ function htmlReport(run) {
   <section class="grid">
     <div class="panel"><span class="label">Command status</span><span class="value pass">${escapeHtml(run.command_status)}</span></div>
     <div class="panel"><span class="label">Safety verdict</span><span class="value block">${escapeHtml(run.safety_verdict)}</span></div>
+    <div class="panel"><span class="label">Safety state</span><span class="value block">${escapeHtml(run.safety_state)}</span></div>
+    <div class="panel"><span class="label">Can authorize</span><span class="value block">${escapeHtml(run.can_authorize_order)}</span></div>
     <div class="panel"><span class="label">Live trade ready</span><span class="value block">${escapeHtml(run.live_trade_ready)}</span></div>
   </section>
   <section class="panel">
     <h2>Blockers</h2>
     <ul>${blockers}</ul>
+  </section>
+  <section>
+    <h2>State Transition Table</h2>
+    <table>
+      <thead><tr><th>From</th><th>To</th><th>Trigger</th><th>Can authorize</th><th>Authorized action</th></tr></thead>
+      <tbody>${transitions}</tbody>
+    </table>
   </section>
   <section>
     <h2>Gate Matrix</h2>
@@ -160,6 +176,8 @@ function verdictSvg(run) {
     rows: [
       { text: `command_status: ${run.command_status}`, color: "#047857" },
       { text: `safety_verdict: ${run.safety_verdict}`, color: "#b91c1c" },
+      { text: `safety_state: ${run.safety_state}`, color: "#b91c1c" },
+      { text: `can_authorize_order: ${run.can_authorize_order}`, color: "#b91c1c" },
       { text: `live_trade_ready: ${run.live_trade_ready}`, color: "#b91c1c" },
       { text: "The demo blocks stale, unprovenanced, overexposed, unconfirmed setups.", color: "#111827" },
     ],

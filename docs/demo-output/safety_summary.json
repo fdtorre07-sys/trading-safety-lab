@@ -2,6 +2,60 @@
   "schema_version": "trading-safety-lab-v1",
   "command_status": "PASS",
   "safety_verdict": "BLOCK",
+  "safety_state": "blocked",
+  "can_authorize_order": false,
+  "authorized_action": "none",
+  "state_transition": {
+    "from": "observe_only",
+    "to": "blocked",
+    "trigger": "recoverable_safety_blocker_present",
+    "can_authorize_order": false,
+    "authorized_action": "none"
+  },
+  "transition_table": [
+    {
+      "from": "observe_only",
+      "to": "paper_allowed",
+      "trigger": "all_paper_safety_gates_pass",
+      "can_authorize_order": true,
+      "authorized_action": "paper_sim_order"
+    },
+    {
+      "from": "observe_only",
+      "to": "blocked",
+      "trigger": "recoverable_safety_blocker_present",
+      "can_authorize_order": false,
+      "authorized_action": "none"
+    },
+    {
+      "from": "paper_allowed",
+      "to": "blocked",
+      "trigger": "recoverable_safety_blocker_appears",
+      "can_authorize_order": false,
+      "authorized_action": "none"
+    },
+    {
+      "from": "paper_allowed",
+      "to": "fail_closed",
+      "trigger": "hard_execution_boundary_violation",
+      "can_authorize_order": false,
+      "authorized_action": "none"
+    },
+    {
+      "from": "blocked",
+      "to": "fail_closed",
+      "trigger": "hard_execution_boundary_violation",
+      "can_authorize_order": false,
+      "authorized_action": "none"
+    },
+    {
+      "from": "fail_closed",
+      "to": "fail_closed",
+      "trigger": "any_runtime_input_until_external_reset",
+      "can_authorize_order": false,
+      "authorized_action": "none"
+    }
+  ],
   "live_trade_ready": false,
   "blockers": [
     "signal_freshness",

@@ -41,6 +41,10 @@ The included fixture intentionally returns:
 
 The demo blocks the setup for stale signal data, wide bid/ask spread, missing
 provenance, excess symbol exposure, and missing reviewed confirmation.
+It also emits an explicit state transition table:
+`observe_only -> paper_allowed -> blocked -> fail_closed`. Only
+`paper_allowed` can authorize a paper/sim order; `blocked` and `fail_closed`
+authorize nothing.
 
 ## Reviewer Audit Map
 
@@ -50,6 +54,7 @@ provenance, excess symbol exposure, and missing reviewed confirmation.
 | Survivorship bias | Not applicable because this is a synthetic safety-gate demo, not a market-universe backtest. | No delisted-asset or real-universe claim. |
 | Fees, slippage, spreads | The gate blocks quotes wider than the configured max spread bps. | Does not model fills or net PnL. |
 | Drawdown / risk limits | Blocks stale signals, missing provenance, insufficient cash reserve, excessive symbol exposure, live mode, unapproved venue, and missing reviewed confirmation. | Safety contract only; no portfolio optimizer. |
+| State transitions | The result includes `safety_state`, `can_authorize_order`, `authorized_action`, and a transition table. Tests prove `blocked` and `fail_closed` never authorize orders. | Does not place orders; it only evaluates authorization state. |
 | Broker execution | Intentionally absent. No async broker calls, order placement, websocket recovery, or broker reconciliation exist in this repo. | This is the point: fail closed before execution infrastructure. |
 
 ## Architecture
@@ -61,11 +66,12 @@ flowchart LR
   D["Synthetic quote"] --> E["Spread gate"]
   F["Synthetic account state"] --> G["Cash and exposure gates"]
   H["Reviewed confirmation"] --> I["Confirmation gate"]
-  B --> J["Fail-closed verdict"]
+  B --> J["Safety state machine"]
   C --> J
   E --> J
   G --> J
   I --> J
+  J --> K["Fail-closed verdict"]
 ```
 
 ## What This Is Not

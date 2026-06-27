@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
   DEFAULT_POLICY,
+  SAFETY_STATE_TRANSITIONS,
   demoInput,
   evaluateSafetyGate,
 } from "../src/safety_gate.mjs";
@@ -13,6 +14,9 @@ test("demo fixture fails closed for stale, unprovenanced, unconfirmed signal", (
   const result = evaluateSafetyGate(demoInput());
   assert.equal(result.command_status, "PASS");
   assert.equal(result.safety_verdict, "BLOCK");
+  assert.equal(result.safety_state, "blocked");
+  assert.equal(result.can_authorize_order, false);
+  assert.equal(result.authorized_action, "none");
   assert.equal(result.live_trade_ready, false);
   assert.deepEqual(result.blockers, [
     "signal_freshness",
@@ -37,6 +41,9 @@ test("fresh paper signal can pass only with provenance, exposure room, and revie
 
   const result = evaluateSafetyGate(input);
   assert.equal(result.safety_verdict, "ALLOW");
+  assert.equal(result.safety_state, "paper_allowed");
+  assert.equal(result.can_authorize_order, true);
+  assert.equal(result.authorized_action, "paper_sim_order");
   assert.deepEqual(result.blockers, []);
 });
 
@@ -55,6 +62,9 @@ test("live mode is blocked even when other evidence is valid", () => {
 
   const result = evaluateSafetyGate(input);
   assert.equal(result.safety_verdict, "BLOCK");
+  assert.equal(result.safety_state, "fail_closed");
+  assert.equal(result.can_authorize_order, false);
+  assert.equal(result.authorized_action, "none");
   assert.deepEqual(result.blockers, ["paper_mode_only"]);
 });
 
@@ -63,6 +73,33 @@ test("unapproved venue fails closed", () => {
   input.order.venue = "external-live-venue";
   const result = evaluateSafetyGate(input, DEFAULT_POLICY);
   assert.ok(result.blockers.includes("approved_venue"));
+  assert.equal(result.safety_state, "fail_closed");
+  assert.equal(result.can_authorize_order, false);
+});
+
+test("blocked and fail-closed transition states never authorize orders", () => {
+  const unsafeTransitions = SAFETY_STATE_TRANSITIONS.filter((transition) =>
+    ["blocked", "fail_closed"].includes(transition.to),
+  );
+  assert.ok(unsafeTransitions.length >= 2);
+  for (const transition of unsafeTransitions) {
+    assert.equal(transition.can_authorize_order, false);
+    assert.equal(transition.authorized_action, "none");
+  }
+});
+
+test("state transition table documents paper-only authorization path", () => {
+  assert.deepEqual(
+    SAFETY_STATE_TRANSITIONS.map((transition) => `${transition.from}->${transition.to}`),
+    [
+      "observe_only->paper_allowed",
+      "observe_only->blocked",
+      "paper_allowed->blocked",
+      "paper_allowed->fail_closed",
+      "blocked->fail_closed",
+      "fail_closed->fail_closed",
+    ],
+  );
 });
 
 test("demo command exits zero while safety verdict is BLOCK", () => {

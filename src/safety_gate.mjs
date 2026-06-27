@@ -10,6 +10,56 @@ export const DEFAULT_POLICY = Object.freeze({
   approvedVenues: ["paper-sim"],
 });
 
+export const SAFETY_STATE_TRANSITIONS = Object.freeze([
+  {
+    from: "observe_only",
+    to: "paper_allowed",
+    trigger: "all_paper_safety_gates_pass",
+    can_authorize_order: true,
+    authorized_action: "paper_sim_order",
+  },
+  {
+    from: "observe_only",
+    to: "blocked",
+    trigger: "recoverable_safety_blocker_present",
+    can_authorize_order: false,
+    authorized_action: "none",
+  },
+  {
+    from: "paper_allowed",
+    to: "blocked",
+    trigger: "recoverable_safety_blocker_appears",
+    can_authorize_order: false,
+    authorized_action: "none",
+  },
+  {
+    from: "paper_allowed",
+    to: "fail_closed",
+    trigger: "hard_execution_boundary_violation",
+    can_authorize_order: false,
+    authorized_action: "none",
+  },
+  {
+    from: "blocked",
+    to: "fail_closed",
+    trigger: "hard_execution_boundary_violation",
+    can_authorize_order: false,
+    authorized_action: "none",
+  },
+  {
+    from: "fail_closed",
+    to: "fail_closed",
+    trigger: "any_runtime_input_until_external_reset",
+    can_authorize_order: false,
+    authorized_action: "none",
+  },
+]);
+
+const HARD_FAIL_BLOCKERS = Object.freeze(new Set([
+  "approved_venue",
+  "paper_mode_only",
+]));
+
 function finite(value) {
   if (value === null || value === undefined || value === "") return null;
   const parsed = Number(value);
@@ -33,6 +83,22 @@ function spreadBps(quote) {
 
 function addCheck(checks, code, passed, detail = {}) {
   checks.push({ code, passed, detail });
+}
+
+function deriveSafetyState(blockers) {
+  if (!blockers.length) return "paper_allowed";
+  if (blockers.some((blocker) => HARD_FAIL_BLOCKERS.has(blocker))) return "fail_closed";
+  return "blocked";
+}
+
+function transitionForState(state) {
+  if (state === "paper_allowed") {
+    return SAFETY_STATE_TRANSITIONS.find((transition) => transition.to === "paper_allowed");
+  }
+  if (state === "fail_closed") {
+    return SAFETY_STATE_TRANSITIONS.find((transition) => transition.to === "fail_closed");
+  }
+  return SAFETY_STATE_TRANSITIONS.find((transition) => transition.to === "blocked");
 }
 
 export function evaluateSafetyGate(input, policy = DEFAULT_POLICY) {
@@ -89,11 +155,19 @@ export function evaluateSafetyGate(input, policy = DEFAULT_POLICY) {
   const blockers = checks
     .filter((check) => !check.passed)
     .map((check) => check.code);
+  const safetyState = deriveSafetyState(blockers);
+  const transition = transitionForState(safetyState);
+  const canAuthorizeOrder = safetyState === "paper_allowed";
 
   return {
     schema_version: SAFETY_SCHEMA_VERSION,
     command_status: "PASS",
-    safety_verdict: blockers.length ? "BLOCK" : "ALLOW",
+    safety_verdict: canAuthorizeOrder ? "ALLOW" : "BLOCK",
+    safety_state: safetyState,
+    can_authorize_order: canAuthorizeOrder,
+    authorized_action: canAuthorizeOrder ? "paper_sim_order" : "none",
+    state_transition: transition,
+    transition_table: SAFETY_STATE_TRANSITIONS,
     live_trade_ready: false,
     blockers,
     checks,
@@ -141,6 +215,9 @@ export function summarize(result) {
   return {
     command_status: result.command_status,
     safety_verdict: result.safety_verdict,
+    safety_state: result.safety_state,
+    can_authorize_order: result.can_authorize_order,
+    authorized_action: result.authorized_action,
     live_trade_ready: result.live_trade_ready,
     blockers: result.blockers,
   };

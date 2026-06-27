@@ -23,16 +23,28 @@ ok 4 - unapproved venue fails closed
   duration_ms: 0
   type: 'test'
   ...
-# Subtest: demo command exits zero while safety verdict is BLOCK
-ok 5 - demo command exits zero while safety verdict is BLOCK
+# Subtest: blocked and fail-closed transition states never authorize orders
+ok 5 - blocked and fail-closed transition states never authorize orders
   ---
   duration_ms: 0
   type: 'test'
   ...
-1..5
-# tests 5
+# Subtest: state transition table documents paper-only authorization path
+ok 6 - state transition table documents paper-only authorization path
+  ---
+  duration_ms: 0
+  type: 'test'
+  ...
+# Subtest: demo command exits zero while safety verdict is BLOCK
+ok 7 - demo command exits zero while safety verdict is BLOCK
+  ---
+  duration_ms: 0
+  type: 'test'
+  ...
+1..7
+# tests 7
 # suites 0
-# pass 5
+# pass 7
 # fail 0
 # cancelled 0
 # skipped 0
