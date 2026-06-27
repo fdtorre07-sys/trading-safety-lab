@@ -48,22 +48,35 @@ function escapeHtml(value) {
 }
 
 function testOutput() {
+  const childEnv = {
+    ...process.env,
+    SAFETY_LAB_SKIP_DEMO_SPAWN: "1",
+  };
+  for (const key of Object.keys(childEnv)) {
+    if (key.startsWith("NODE_TEST")) delete childEnv[key];
+  }
   const testResult = spawnSync(process.execPath, [
     "--test",
     "--test-reporter=tap",
     resolve(root, "tests/safety_gate.test.mjs"),
   ], {
     encoding: "utf8",
-    env: {
-      ...process.env,
-      SAFETY_LAB_SKIP_DEMO_SPAWN: "1",
-    },
+    env: childEnv,
   });
-  const output = `${testResult.stdout}${testResult.stderr}`;
+  const output = normalizeTestEvidence(`${testResult.stdout}${testResult.stderr}`);
   if (testResult.status !== 0) {
     throw new Error(`test evidence generation failed\n${output}`);
   }
+  if (!output.includes("# pass 5")) {
+    throw new Error(`test evidence generation did not contain expected pass count\n${output}`);
+  }
   return output;
+}
+
+function normalizeTestEvidence(output) {
+  return output
+    .replace(/duration_ms: [0-9.]+/g, "duration_ms: 0")
+    .replace(/# duration_ms [0-9.]+/g, "# duration_ms 0");
 }
 
 function htmlReport(run) {

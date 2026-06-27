@@ -42,6 +42,16 @@ The included fixture intentionally returns:
 The demo blocks the setup for stale signal data, wide bid/ask spread, missing
 provenance, excess symbol exposure, and missing reviewed confirmation.
 
+## Reviewer Audit Map
+
+| Review question | Evidence in this repo | Boundary |
+|---|---|---|
+| Look-ahead bias | No historical alpha backtest is performed; the gate evaluates only the supplied paper/sim signal, quote, account snapshot, and confirmation state. | Not an empirical strategy validator. |
+| Survivorship bias | Not applicable because this is a synthetic safety-gate demo, not a market-universe backtest. | No delisted-asset or real-universe claim. |
+| Fees, slippage, spreads | The gate blocks quotes wider than the configured max spread bps. | Does not model fills or net PnL. |
+| Drawdown / risk limits | Blocks stale signals, missing provenance, insufficient cash reserve, excessive symbol exposure, live mode, unapproved venue, and missing reviewed confirmation. | Safety contract only; no portfolio optimizer. |
+| Broker execution | Intentionally absent. No async broker calls, order placement, websocket recovery, or broker reconciliation exist in this repo. | This is the point: fail closed before execution infrastructure. |
+
 ## Architecture
 
 ```mermaid
